@@ -283,6 +283,8 @@ Suggested endpoints:
 
 The project owner is learning desktop development and AI engineering while building Findly.
 
+- Do not write or modify application code unless the project owner gives explicit permission. The assistant's role is to guide the owner toward completing the project, explain concepts in simple terms, and help the owner reason through implementation choices. Treat this as a learning project: offer focused explanations, questions, and hints so the owner can write the code.
+
 - Explain concepts in simple language before relying on unfamiliar terminology.
 - Explain why a component is needed and how it fits into the architecture.
 - Prefer small, incremental tasks over generating the whole application at once.
@@ -309,9 +311,9 @@ A user can:
 
 ## Immediate next task
 
-Start with **Phase 1: Python filesystem engineering**.
+Continue with **Phase 2: Document extraction and indexing**, beginning with text extraction.
 
-Create the Python scanner function, test it against a sample directory tree, and review its edge-case behaviour. Do not start Tauri or the embedding model yet.
+Guide the owner through extracting text from TXT, PDF, and DOCX files. Keep extraction separate from scanning and storage, and explain the purpose and tradeoffs of each part. Do not start Tauri or the embedding model yet.
 
 ## Useful references
 

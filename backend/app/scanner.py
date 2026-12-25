@@ -4,36 +4,13 @@ from pathlib import Path
 import warnings
 
 
-def scan_directory(path):
-    data = []
-    if not path:
-        return
-    p = Path(path)
-    if not p.exists():
-        print(f"{path} doesn't exist")
-        return
-    for x in p.iterdir():
-        stats = x.stat()
-        details = {
-            'name': x.name,
-            'ext': x.suffix,
-            'stem': x.stem,
-            'abs_path': x.resolve(),
-            'meta': stats,
-            'size': stats.st_size,
-            'mtime': datetime.fromtimestamp(stats.st_mtime)
-        }
-        data.append(details)
-    return data
+def scan_directory(directory: str | Path) -> list[dict[str, str | int | datetime]]:
+    """Return basic metadata for visible regular files under a directory.
 
-
-def scan_directory_recursive(path):
-    """Return metadata for files under a directory, including nested folders.
-
-    Symlinks are skipped so scanning an approved directory cannot wander
-    outside it. Entries that cannot be read are reported and skipped.
+    Symlinks are skipped so traversal stays within the selected tree. Files or
+    directories that cannot be read are reported and skipped.
     """
-    root = Path(path).expanduser()  # why expand_user
+    root = Path(directory).expanduser()
     if not root.exists():
         raise FileNotFoundError(f"Directory does not exist: {root}")
     if not root.is_dir():
@@ -44,18 +21,23 @@ def scan_directory_recursive(path):
     def report_walk_error(error):
         warnings.warn(f"Could not scan directory entry: {error}", RuntimeWarning)
 
+    # os.walk() -> Traverse all branch of specified path
+    # followlinks -> ignore symlinks
     for current_dir, directory_names, file_names in os.walk(
         root, followlinks=False, onerror=report_walk_error
     ):
         current_path = Path(current_dir)
 
-        # Do not descend through symlinked directories.
+        # Do not descend through symlinked or hidden directories.
         directory_names[:] = [
             name for name in directory_names
-            if not (current_path / name).is_symlink()
+            if not (current_path / name).is_symlink() and not name.startswith(".")
         ]
 
         for name in file_names:
+            # ignore hidden files
+            if name.startswith('.'):
+                continue
             file_path = current_path / name
             try:
                 if file_path.is_symlink():
@@ -81,7 +63,13 @@ def scan_directory_recursive(path):
     return files
 
 
+def scan_directory_recursive(path: str | Path) -> list[dict[str, str | int | datetime]]:
+    """Compatibility name for :func:`scan_directory`."""
+    return scan_directory(path)
+
+
 if __name__ == "__main__":
-    path = '/home/raypamber/code/'
-    data = scan_directory_recursive(path)
-    print(data)
+    path = 'C:/Users/ravin/code/projects/findly/'
+    data = scan_directory(path)
+    for x in data:
+        print(x)
