@@ -42,11 +42,11 @@ def extract_content(file_path: str) -> str:
     if not path.exists():
         raise FileNotFoundError(f"File not found {path}")
 
-    if path.suffix.endswith('.pdf'):
+    if path.suffix.lower().endswith('.pdf'):
         content = extract_pdf(file_path)
-    elif path.suffix.endswith('.txt'):
+    elif path.suffix.lower().endswith('.txt'):
         content = extract_txt(file_path)
-    elif path.suffix.endswith('.docx') or path.suffix.endswith('.doc'):
+    elif path.suffix.lower().endswith('.docx'):
         content = extract_docx(file_path)
     else:
         raise InvalidFileFormat(f"Unsupported file {file_path}")
